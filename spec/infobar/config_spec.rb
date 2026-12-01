@@ -21,12 +21,12 @@ describe 'Infobar config' do
     Infobar(total: 23)
     infobar.display.reset
     allow(infobar.display).to receive(:cursor_row).and_return 0
-    expect(infobar.display.output).to receive(:<<).with("\r\e[s")
+    expect(infobar.display.output).to receive(:<<).with("\r")
     expect(infobar.display.output).to receive(:<<).with(
       "\e[38;5;22m\e[48;5;40m\e[0m\e[0m"
     )
     expect(infobar.display.output).to receive(:<<).with(%r(Progress 0/23.*⣽))
-    expect(infobar.display.output).to receive(:<<).with("\e[u")
+    expect(infobar.display.output).to receive(:<<).with("\e[1;1H")
     infobar.update
     expect(infobar).to be_show
   end

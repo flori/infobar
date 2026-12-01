@@ -142,11 +142,11 @@ class Infobar::Display
   def update(message: nil, counter: nil, force: false, **options)
     force and @frequency.reset
     @frequency.call do
-      @position_saved ? (output << restore_position) : save_position!
+      @position_saved ? (output << restore_to_home) : save_position!
       self.style = options
       message    = infobar.convert_to_message(message)
       layout_bar(message, counter)
-      output << restore_position
+      output << restore_to_home
     end
   end
 
@@ -204,9 +204,9 @@ class Infobar::Display
   # @return [Infobar::Display] self
   def clear
     if @position_saved && @home_row && cursor_row == @home_row
-      output << restore_position
+      output << restore_to_home
       output << ' ' * columns
-      output << restore_position
+      output << restore_to_home
     else
       carriage_return
       output << ' ' * columns
@@ -218,11 +218,14 @@ class Infobar::Display
     self
   end
 
-  # Saves the current cursor position for subsequent restores.
+  # Anchors the bar at column 1 and records the current
+  # row for subsequent absolute CUP restores. Does not
+  # use the terminal's DECSC/DECRC register, which
+  # pagers (e.g. less) also rely on.
   #
   # @return [Infobar::Display] self
   def save_position!
-    output << ?\r + save_position
+    output << ?\r
     @position_saved = true
     @home_row       = cursor_row
     self
@@ -268,5 +271,15 @@ class Infobar::Display
   # @return [Integer] the current row position
   def cursor_row
     Reline::IOGate.cursor_pos.y
+  end
+
+  # Returns an absolute CUP escape sequence targeting
+  # the recorded home row at column 1. CUP avoids the
+  # terminal's shared DECSC/DECRC register, which
+  # pagers (e.g. less) also use and can clobber.
+  #
+  # @return [String] the CUP escape sequence
+  def restore_to_home
+    "\e[#{@home_row + 1};1H"
   end
 end
