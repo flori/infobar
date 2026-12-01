@@ -1,5 +1,40 @@
 # Changes
 
+## 2026-12-01 v0.17.1
+
+### Fixes
+- Guarded `restore_to_home` against a `nil` `@home_row` to prevent a
+  `NoMethodError` when the main thread's `clear` invalidates the row between
+  the spinner thread's position check and the CUP dereference.
+- Replaced DECSC/DECRC escape sequences (`\e[s`/`\e[u`) with absolute CUP
+  sequences (`\e[<row>;1H`) in `Infobar::Display` to avoid conflicts with
+  terminal pagers like `less` that share the DECSC/DECRC register, eliminating
+  mid-line anchor and row-scramble artifacts.
+
+### Improvements
+- Modified `save_position!` to anchor the bar at column 1 using a carriage
+  return (`\r`) and record the current row, rather than emitting a DECSC
+  sequence.
+- Updated `update` and `clear` methods to use the new `restore_to_home` method
+  for cursor positioning.
+
+### Build & CI
+- Updated `actions/checkout` from v6 to v7 in `.github/workflows/static.yml`.
+- Raised the `gem_hadar` development dependency requirement to **>= 2.27.2**.
+- Regenerated the gemspec stub with `rubygems_version` **4.1.1**.
+
+### Testing
+- Updated `spec/infobar/display_spec.rb` and `spec/infobar/config_spec.rb` to
+  expect absolute CUP escape sequences (`\e[1;1H`) instead of DECSC/DECRC
+  sequences (`\e[s`/`\e[u`).
+
+### Documentation
+- Restructured `CHANGES.md` release entries into semantic categories
+  (`Features`, `Fixes`, `Improvements`, `Testing`, `Build & CI`,
+  `Documentation`, `Breaking`).
+- Standardized version number formatting and dependency version references in
+  `CHANGES.md`.
+
 ## 2026-11-19 v0.17.0
 
 ### Build & CI
