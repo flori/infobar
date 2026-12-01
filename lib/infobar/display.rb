@@ -280,6 +280,6 @@ class Infobar::Display
   #
   # @return [String] the CUP escape sequence
   def restore_to_home
-    "\e[#{@home_row + 1};1H"
+    @home_row ? "\e[#{@home_row + 1};1H" : ?\r
   end
 end
